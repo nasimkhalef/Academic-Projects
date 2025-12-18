@@ -1,0 +1,132 @@
+"""
+Wordle game programming code
+
+Description:
+This program is a full recreation of the Wordle game
+The game randomly selects a 5-letter word from WordList.txt,
+and the user has 6 attempts to guess the correct word
+
+Feedback symbols:
+'o' → correct letter in the correct position
+'^' → correct letter in the wrong position
+'x' → letter not in the word
+
+Follows the Wordle duplicate-letter rules
+Color codes (green, yellow, gray) for feedback
+After each round option for the user to play again
+
+Features:
+- Reads 2309 possible answers from a text file
+- Random word selection
+- Handles duplicate letters correctly
+- User input validation for 5-letter words
+
+"""
+import random
+
+# Escape codes for colors
+GREEN = "\033[92m"
+YELLOW = "\033[93m"
+GRAY = "\033[90m"
+RESET = "\033[0m"
+
+#Introduction Message
+def intro_message(): 
+    print("                                    ")
+    print("       WELCOME TO PYTHON WORDLE     ")
+    print("             5 WORD GAME            ")
+    print("                                    ")
+    print("Rules:")
+    print("                                    ")
+    print("You have 6 chances to guess the word.")
+    print(GREEN + "'o'" + RESET + " means correct letter in correct spot.")
+    print(YELLOW + "'^'" + RESET + " means correct letter but wrong spot.")
+    print(GRAY + "'x'" + RESET + " means the letter is not in the word.")
+    print("                                    ")
+    print("Good luck!")
+    print("New Game\n")
+
+#Reading the word list from the file
+def reading_words():
+    file = open("WordList.txt","r")
+    words = file.read()
+    file.close()
+    return words.split()
+
+#Feedback logic for the game
+def feedback(secret_word,guess):
+    # Making sure all the letters are marked as incorrect
+    feedback = ["x"] * 5 
+    secrets = list(secret_word)
+    #Identify all the letters are in the correct position
+    for i in range(5): 
+        if guess[i] == secret_word[i]:
+            feedback [i] = "o"
+            secrets[i] = None #Removing all the matched letters to avoid reuse 
+    #Identify correct letters in the wrong position 
+    for i in range(5): 
+        if feedback[i] == "x":
+            for j in range(5):
+                if secrets[j] == guess[i]:
+                    feedback[i] = "^"
+                    secrets[j] = None #Removing to better handle the duplicates correctly 
+                    break
+    return "".join(feedback)
+
+#Adding the colors on the word
+def color_combination(feedback,guess): 
+    colors = "" #Output for the colored string
+    #Loop through each letter positions from the guess
+    for i in range(5):
+        if feedback[i] == "o":   #Correct postion
+            colors += GREEN + guess[i] + RESET
+        elif feedback[i] == "^": # Wrong position but correct letter
+            colors += YELLOW + guess[i] + RESET
+        else: #Incorrect letter
+            colors += GRAY + guess[i] + RESET
+    return colors
+
+#Main Game
+def game(words):
+    #Selecting random letter from the word list
+    secret_word = random.choice(words)
+    attempts = 0 #Tracker for the guesses attempts 
+    #Up to 6 chances
+    while attempts < 6: 
+        print("Enter your word"+ " " + str(attempts + 1) + "/6:")
+        guess = input().lower()
+        #Making sure it is a 5 letter guess
+        if len(guess) == 5:
+            attempts += 1
+            #Wordle style pattern and color feedback
+            response = feedback(secret_word,guess)
+            colors = color_combination(response,guess)
+            print(response)
+            print(colors)
+            #Checking winning condition and message
+            if guess == secret_word:
+                print("You won! In " + str(attempts)+ " " + "guesses.")
+                return
+        else: 
+            print("Your guess must be 5 letters.")
+    #If user uses all the attempts it will show the correct answer
+    print("You lost! The correct word was: " + str(secret_word))
+
+#Play again? 
+def main(): 
+    words = reading_words()
+    playing = True 
+    #Loop to allow multiple rounds of game
+    while playing: 
+        game(words)
+        #Asking the user to play again? 
+        again = input("Play again? yes/no: ").lower()
+        if again == "yes": #Yes
+                print("Good luck!")
+                print("New Game\n")
+        else: #No
+            playing = False
+            print("Good Bye")
+
+intro_message()
+main()
